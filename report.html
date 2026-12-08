@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ローカル動画アップスケーラー Deep Research レポート</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131823;
+    --panel2: #1a2130;
+    --border: #263147;
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+    line-height: 1.75;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 14, 20, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.15s ease;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: #fff; }
+  .nav-btn.primary {
+    background: var(--accent);
+    color: #06121f;
+    border-color: var(--accent);
+  }
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  article {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+  }
+  @media (max-width: 640px) {
+    article { padding: 18px 16px; }
+  }
+  h1 { font-size: 26px; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h2 { font-size: 20px; margin-top: 32px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 17px; margin-top: 24px; color: #f8fafc; }
+  h4 { font-size: 15px; margin-top: 20px; color: var(--green); }
+  p { margin: 12px 0; }
+  ul, ol { padding-left: 22px; margin: 10px 0; }
+  li { margin: 6px 0; }
+  li.sub-item { margin-left: 20px; color: #cbd5e1; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-size: 0.9em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 640px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--panel2);
+    color: var(--muted);
+    font-weight: 700;
+  }
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">📄 ローカル動画アップスケーラー Deep Research レポート</div>
+  <div class="nav-group">
+    <a class="nav-btn primary" href="./index.html">← 4K比較ビューアーに戻る</a>
+    <a class="nav-btn" href="https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic" target="_blank" rel="noopener">🎬 元動画はこちら</a>
+    <a class="nav-btn" href="https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4" target="_blank" rel="noopener">📦 全生成結果 (Google Drive)</a>
+  </div>
+</header>
+<main>
+  <article>
+    <h1>ローカル動画アップスケーラー Deep Research レポート（2026年12月時点）</h1>
+<p><strong>結論（2文サマリー）</strong>: 2026年12月時点のローカル最高品質動画アップスケーラーは、AI生成動画やディテール復元を極めるならオープンソース1ステップ拡散 DiT の <strong>SeedVR2（3B / 7B）</strong> と <strong>FlashVSR+（2026年10月公開・RTX 4090単体でタイル分割なし4K対応）</strong> が2大本命であり、ノイズの多い実写アーカイブの安定処理では商用 <strong>Topaz Video（Starlight Mini / Proteus）</strong>、アニメや実写の無劣化系高速処理では <strong>OpenModelDB（SPAN / RealPLKSR / AnimeJaNai）× TensorRT</strong> が依然として標準です。手元に <strong>RTX 4090（24GB）</strong> と <strong>Apple Silicon Mac</strong> がある環境では、「AI動画・勝負カット＝SeedVR2／FlashVSR+」「アニメ・高速バッチ＝OpenModelDB（chaiNNer / VapourSynth / REAL Video Enhancer）」「綺麗な撮影素材＝DaVinci Resolve Studio」の使い分けが最も高画質かつ現実的です。</p>
+<hr />
+<h2>1. まず押さえるべき最有力候補 TOP 6（比較一覧）</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>ツール / モデル</th>
+<th>カテゴリ</th>
+<th>ライセンス・価格</th>
+<th>RTX 4090（24GB）実用性</th>
+<th>Mac（Apple Silicon）</th>
+<th>一番強い用途</th>
+<th>主な弱点</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>SeedVR2（3B / 7B）</strong></td>
+<td>OSS 1-step 拡散 DiT</td>
+<td><strong>無料 / Apache 2.0</strong>（商用可）</td>
+<td>◎（FP8/GGUF＋BlockSwap＋VAEタイリング必須）</td>
+<td>△（非常に重い）</td>
+<td><strong>最高ディテール復元</strong>（肌質感・遠景の顔・AI動画の4K化）</td>
+<td>処理が遅い・色味ズレや過剰生成（ハルシネーション）が起きる場合あり</td>
+</tr>
+<tr>
+<td><strong>FlashVSR+ / v1.1</strong></td>
+<td>OSS 1-step 拡散 DiT（Wan2.1系）</td>
+<td><strong>無料 / Apache 2.0</strong>（商用可）</td>
+<td><strong>◎ 最強バランス</strong>（FlashVSR+ は 24GB で <strong>タイルなし 4K</strong> 可）</td>
+<td>△（v1.1 MLX 移植版あり）</td>
+<td><strong>速度×安定性×4K常用</strong>（AI動画の長尺・バッチ処理）</td>
+<td>極小の顔や潰れた文字の補完力は SeedVR2 に一歩譲る</td>
+</tr>
+<tr>
+<td><strong>Topaz Video</strong>（旧 Video AI）</td>
+<td>商用GUI（独自＋拡散 Starlight）</td>
+<td><strong>サブスクのみ</strong>（Personal $299/年・Pro $699/年）</td>
+<td>◎（通常 35–40+ fps / Starlight Mini 約 0.3–0.5 fps）</td>
+<td>◎（ネイティブ対応。Starlight Mini はユニファイドメモリ 36–64GB+ 推奨）</td>
+<td><strong>劣化した実写・VHS・ノイズの多いアーカイブ動画</strong></td>
+<td>2025年末に買い切り廃止（Adobe 買収完了）。Starlight Sharp ローカル実行は Pro 限定</td>
+</tr>
+<tr>
+<td><strong>OpenModelDB 系</strong>（<code>AnimeJaNai</code> / <code>Nomos8k</code> / <code>RealPLKSR</code>）</td>
+<td>OSS 非拡散（SPAN / RealPLKSR / DAT2 / HAT）</td>
+<td><strong>無料 / OSS</strong></td>
+<td><strong>◎ 爆速</strong>（TensorRT 併用でリアルタイム〜高fps）</td>
+<td>○（MPS / NCNN / CoreML）</td>
+<td><strong>アニメ全般</strong>・捏造ゼロが必須の記録映像・高速バッチ</td>
+<td>AI動画のボケや極度に潰れた 360p 映像は「蝋人形・プラ質感」になりやすい</td>
+</tr>
+<tr>
+<td><strong>DaVinci Resolve Studio</strong>（Super Scale + UltraNR）</td>
+<td>商用 NLE 内蔵</td>
+<td><strong>買い切り 約 $295</strong></td>
+<td><strong>◎ リアルタイム級</strong>（CUDA）</td>
+<td><strong>◎ リアルタイム級</strong>（Metal）</td>
+<td><strong>綺麗なカメラ撮影素材（1080p/2K→4K）</strong> の編集直結処理</td>
+<td>圧縮ノイズ・劣化素材・AI動画の破綻修復には弱い</td>
+</tr>
+<tr>
+<td><strong>Stream-DiffVSR</strong></td>
+<td>OSS 4-step 因果拡散</td>
+<td><strong>無料 / Apache 2.0</strong>（商用可）</td>
+<td><strong>◎ 超軽量</strong>（8GB VRAM〜動作、720p 約 3.05 fps）</td>
+<td>○（MPS 移植版あり）</td>
+<td><strong>低VRAM・低遅延ストリーミング / 軽量拡散テスト</strong></td>
+<td>3B–7B 級の SeedVR2 と比べると極限ディテールは控えめ</td>
+</tr>
+</tbody></table></div>
+<hr />
+<h2>2. カテゴリ別ディープ解説</h2>
+<h3>A. 次世代オープンソース拡散（DiT）アップスケーラー（2025–2026年の主戦場）</h3>
+<p>従来の多ステップ拡散（Upscale-A-Video や STAR など）は遅く VRAM を食うため、2025〜2026年は <strong>1ステップ蒸留 DiT</strong> がローカル実行の主流になりました。</p>
+<h4>1. FlashVSR+（2026年10月公開） / FlashVSR v1.1 — <em>RTX 4090 での最有力デイリードライバー</em></h4>
+<ul>
+<li><strong>一次ソース</strong>: <a href="https://github.com/OpenImagingLab/FlashVSR_Plus" target="_blank" rel="noopener">OpenImagingLab/FlashVSR_Plus</a> / <a href="https://github.com/OpenImagingLab/FlashVSR" target="_blank" rel="noopener">OpenImagingLab/FlashVSR</a> / <a href="https://arxiv.org/abs/2610.17552" target="_blank" rel="noopener">arXiv:2610.17552</a> / <a href="https://huggingface.co/JunhaoZhuang/FlashVSR-v1.1" target="_blank" rel="noopener">JunhaoZhuang/FlashVSR-v1.1 (HF)</a></li>
+<li><strong>仕組み</strong>: Wan2.1 由来の 1-step 拡散 DiT。最新の <strong>FlashVSR+</strong>（2026年10月）では <strong>Hybrid Attention</strong> と <strong>Reward-Yield Distribution Matching Distillation (Ry-DMD)</strong> を導入し、従来比で <strong>DiT 速度 最大 2 倍・ピーク VRAM 45% 削減</strong> を達成しました。</li>
+<li><strong>RTX 4090 での強み</strong>: 従来モデルでタイル境界の継ぎ目や OOM の原因になっていた空間タイリングなしで、<strong>RTX 4090（24GB）単体でのネイティブ 4K アップスケール</strong> が動作します（<code>bf16</code> / <code>fp16</code> / <code>int8_convrot</code> 対応）。色味ズレが少なく時間的一貫性も高いため、AI生成動画（MiniMax H3 / Veo / Wan 等）の長尺 4K 化に最も実用的です。</li>
+<li><strong>ComfyUI 導入</strong>: <a href="https://github.com/lihaoyun6/ComfyUI-FlashVSR_Ultra_Fast" target="_blank" rel="noopener">lihaoyun6/ComfyUI-FlashVSR_Ultra_Fast</a> や <a href="https://github.com/smthemex/ComfyUI_FlashVSR" target="_blank" rel="noopener">smthemex/ComfyUI_FlashVSR</a> を利用。</li>
+<li class="sub-item"><em>Windows 注意点</em>: 初期 v1 の Block-Sparse Attention（BSA）カーネルは Windows ビルドが難関でしたが、<strong>FlashVSR+</strong>（Hybrid Attention）または <code>ComfyUI-FlashVSR_Ultra_Fast</code> の <strong>SageAttention (<code>sparse_sage</code>) / Triton</strong> を使うことで回避できます。</li>
+</ul>
+<h4>2. SeedVR2（3B / 7B / 7B-sharp） — <em>最高画質・ディテール復元の王者</em></h4>
+<ul>
+<li><strong>一次ソース</strong>: <a href="https://github.com/ByteDance-Seed/SeedVR" target="_blank" rel="noopener">ByteDance-Seed/SeedVR</a> / <a href="https://huggingface.co/ByteDance-Seed/SeedVR2-3B" target="_blank" rel="noopener">SeedVR2-3B (HF)</a> / <a href="https://huggingface.co/ByteDance-Seed/SeedVR2-7B" target="_blank" rel="noopener">SeedVR2-7B (HF)</a> / <a href="https://arxiv.org/abs/2506.05301" target="_blank" rel="noopener">arXiv:2506.05301</a></li>
+<li><strong>仕組み</strong>: ByteDance Seed による 3B / 7B パラメータの 1-step 拡散復元モデル（Diffusion Adversarial Post-Training）。重みは <strong>Apache 2.0</strong> で商用利用可能。</li>
+<li><strong>評判と強み</strong>: 肌の毛穴・髪の毛・布の質感・遠景の小さい顔の復元力で、2026年時点でもコミュニティ評価トップ。480p〜720p の AI 生成動画や 90年代〜2000年代の DVD 映像をシネマティックな 1080p/4K に引き上げる「勝負カット」用途の決定版です。</li>
+<li><strong>RTX 4090 での運用と弱点</strong>:</li>
+<li class="sub-item"><a href="https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler" target="_blank" rel="noopener">numz/ComfyUI-SeedVR2_VideoUpscaler</a> を使い、<strong>FP8 / INT8 (<code>int8_convrot</code>) / GGUF</strong>＋<strong>BlockSwap</strong>（システム RAM へブロック退避）＋<strong>VAE タイリング</strong> を有効にすることで 24GB VRAM で安定稼働します。</li>
+<li class="sub-item"><strong>遅い</strong>: 実測報告の一例では RTX 4090 上の 3B FP8（512×768→1080×1620）で約 0.14 fps 程度と重く、長尺一括処理より短尺・重要カット向けです。</li>
+<li class="sub-item"><strong>クセ</strong>: ノイズの激しい入力では質感や顔を捏造（ハルシネーション）したり、わずかに全体の色味・露出が転ぶことがあるため、<strong>VAE を FP16/FP32 に固定＋後段に Color Match ノードを挟む</strong> のが定番対策です。</li>
+</ul>
+<h4>3. その他の注目 OSS 拡散モデル（2025–2026）</h4>
+<ul>
+<li><strong>Stream-DiffVSR</strong>（ECCV 2026 Spotlight / Apache 2.0 / <a href="https://github.com/jamichss/Stream-DiffVSR" target="_blank" rel="noopener">jamichss/Stream-DiffVSR</a> / <a href="https://arxiv.org/abs/2512.23709" target="_blank" rel="noopener">arXiv:2512.23709</a>）: 過去フレームのみ参照する 4-step 因果拡散。約 2GB の軽量ウェイト・最小 8GB VRAM で動き、RTX 4090 にて 720p 約 3.05 fps。ComfyUI（<a href="https://github.com/filliptm/ComfyUI-FL-DiffVSR" target="_blank" rel="noopener">filliptm/ComfyUI-FL-DiffVSR</a>）や Apple Silicon MPS 移植版もあり。</li>
+<li><strong>Vivid-VR</strong>（ICLR / <a href="https://github.com/csbhr/Vivid-VR" target="_blank" rel="noopener">csbhr/Vivid-VR</a>）: CogVideoX1.5-5B＋CogVLM2 ベース。画質は高いが <strong>VRAM 43GB 以上</strong> 要求するため RTX 4090 単体では OOM しやすく、<strong>Google Colab の A100（80GB）や G4（96GB）向き</strong>。</li>
+<li><strong>LTX-2.5 Upscaler</strong>（2026 / <a href="https://github.com/Lightricks/LTX-2" target="_blank" rel="noopener">Lightricks/LTX-2</a> / <a href="https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Pixel-Spatial-Upscaler" target="_blank" rel="noopener">LTX-2.5-22b-IC-LoRA-Pixel-Spatial-Upscaler</a>）: LTX-2.x パイプライン向け公式空間・時間アップスケーラー（ComfyUI・WanGP 統合）。</li>
+<li><strong>STAR</strong>（ICCV 2025 / <a href="https://github.com/NJU-PCALab/STAR" target="_blank" rel="noopener">NJU-PCALab/STAR</a>）・<strong>DOVE</strong>（NeurIPS / <a href="https://github.com/zhengchen1999/DOVE" target="_blank" rel="noopener">zhengchen1999/DOVE</a>）・<strong>OSDEnhancer</strong>（2026年1月 / <a href="https://github.com/W-Shuoyan/OSDEnhancer" target="_blank" rel="noopener">W-Shuoyan/OSDEnhancer</a>）: 研究寄りの優良モデルだが、RTX 4090 の実用 ComfyUI 運用では FlashVSR+ / SeedVR2 に集約されつつあります。</li>
+<li><strong>VEnhancer</strong>（<a href="https://github.com/Vchitect/VEnhancer" target="_blank" rel="noopener">Vchitect/VEnhancer</a>）: 空間SR＋フレーム補間を同時実行可能だが、<strong>ベースモデルのライセンスが研究・非商用制限</strong> のため商用案件は要注意。</li>
+<li><em>(補足)</em> 2026年12月時点で ByteDance から「SeedVR3」のオープン公開は確認されていません。</li>
+</ul>
+<hr />
+<h3>B. 商用＆導入しやすいローカル GUI / CLI ツール</h3>
+<h4>1. Topaz Video（旧 Topaz Video AI）</h4>
+<ul>
+<li><strong>2025–2026年の大きな変化</strong>:</li>
+<li class="sub-item">2025年秋頃に <strong>Topaz Video</strong> へリブランドされ、<strong>買い切り（永久ライセンス）が廃止</strong> されました（旧買い切り版は v7.1.5 付近で更新終了）。</li>
+<li class="sub-item"><strong>2026年9月23日に Adobe による Topaz Labs 買収が完了</strong>。単独アプリ展開は維持しつつ、Adobe 製品群（Premiere Pro / Firefly 等）への統合が進められています。</li>
+<li><strong>価格（2026年時点）</strong>: <strong>Personal $299/年</strong>（通常モデル＋ローカル <code>Starlight Mini</code> 無制限）／ <strong>Pro $699/年</strong>（最上位ローカル拡散 <code>Starlight Sharp</code> 解放・商用フル権利）。</li>
+<li><strong>評価</strong>:</li>
+<li class="sub-item"><strong>強み</strong>: VHS・8mm・激しい圧縮ノイズを含む実写アーカイブでは、<code>Proteus</code>（高速・極めて安定、RTX 4090 で 35–40+ fps）や <code>Starlight Mini</code>（ローカル拡散、RTX 4090 で約 0.3–0.5 fps）が <strong>ハルシネーションを最小限に抑えつつ破綻なく整える</strong> ため、実写編集者の信頼は依然として厚いです。</li>
+<li class="sub-item"><strong>弱み</strong>: サブスク高額化への不満が大きく、また AI 生成動画に対しては Reddit 等で「SeedVR2 と比べてプラスチック的・ロボっぽい質感になりがち」との声が多いです。</li>
+</ul>
+<h4>2. DaVinci Resolve Studio（Super Scale 2x/3x/4x + UltraNR）</h4>
+<ul>
+<li><strong>価格</strong>: <strong>約 $295 買い切り</strong>（編集・カラーグレーディング・VFX フルスイート込み）。</li>
+<li><strong>評価</strong>: Windows（RTX 4090 CUDA）でも Mac（Apple Silicon Metal）でもタイムライン上で <strong>リアルタイム級に高速</strong>。高ビットレートの綺麗なカメラ撮影素材を 1080p→4K に上げる用途では最高効率ですが、劣化映像や AI 動画のディテール復元力はありません。</li>
+</ul>
+<h4>3. 無料・OSS のローカル GUI / CLI 実行基盤（非拡散モデルを爆速で回す）</h4>
+<ul>
+<li><strong><a href="https://github.com/TNTwise/REAL-Video-Enhancer/releases" target="_blank" rel="noopener">REAL Video Enhancer</a></strong>（FOSS / GitHub・Flathub）: <strong>Windows RTX 4090（NVIDIA TensorRT 対応）と macOS Apple Silicon（PyTorch MPS / NCNN ネイティブ）の両方を 1 本でカバーする最強の OSS GUI</strong>。ESRGAN / カスタムモデル・RIFE 補間・シーンチェンジ検出・ライブプレビュー搭載。</li>
+<li><strong><a href="https://chainner.app" target="_blank" rel="noopener">chaiNNer</a></strong>（FOSS）: 2025–2026年に <strong>Rust バックエンドへ刷新</strong> され、<strong>ネイティブ TensorRT＋BF16 変換</strong> に対応。<a href="https://openmodeldb.info" target="_blank" rel="noopener">OpenModelDB</a> の最新モデル群をノードで自在に組める定番 GUI。</li>
+<li><strong>VapourSynth + <code>vs-mlrt</code>（<code>vstrt_rtx</code>）</strong>: スクリプト／CLI 派向けの <strong>RTX 4090 最高スループット基盤</strong>。TensorRT-RTX によりエンジンビルド時間短縮と複数ストリーム並列処理で圧倒的な fps を叩き出します（Mac は <code>vsort-coreml</code> 対応だが 4090 より大幅に低速）。</li>
+<li><strong><a href="https://github.com/k4yt3x/video2x/releases" target="_blank" rel="noopener">Video2X (v6+)</a></strong>（FOSS）: C++ コア＋Qt6 GUI へ完全刷新され、GPU メモリ上でストリーム処理する軽量設計（Real-ESRGAN / Real-CUGAN / Anime4K / RIFE 内蔵）。アニメに便利ですが、<strong>TensorRT 非対応＆macOS ネイティブ非対応</strong>（Docker 等が必要）。</li>
+</ul>
+<h4>4. その他の商用「買い切り」ローカル GUI（Topaz サブスク離れで注目）</h4>
+<ul>
+<li><strong>Aiarty Video Enhancer</strong>（買い切り 約 $99–$165・生涯アップデート込み）: Reddit 等で「Topaz の買い切り代替」として最も評判が良い。ノイズ除去・顔復元が堅実（上限 4K・出力形式少なめ）。</li>
+<li><strong>UniFab</strong>（All-In-One 買い切り セール約 $299–$320）: SDR→HDR 変換や音声アップミックス込みの総合スイート。ただし高価で機能別モジュール分割が煩雑との声あり。</li>
+<li><strong>VideoProc Converter AI</strong>（買い切り セール約 $45–$65）: ドローン／GoPro の高速変換・手ブレ補正向け。低解像度からの純 AI 復元力は弱め。</li>
+<li><strong>HitPaw VikPea</strong>（プロモ買い切り約 $130+〜）: <strong>要注意</strong>。Reddit 上でライセンス体系の分かりにくさ・返金拒否・バージョン更新時の追加課金・顔の過度なプラスチック化について多数の警告が出ています。</li>
+</ul>
+<hr />
+<h3>C. 高速・無劣化系 OpenModelDB モデル（アニメ＆実写の鉄板）</h3>
+<p>拡散モデルと違い「存在しないディテールを捏造しない」ため、<strong>アニメ・2D・文字入り映像・厳密な記録映像</strong> では 2026 年も依然として非拡散モデルが主役です。</p>
+<ul>
+<li><strong>アニメ / 2D の鉄板</strong>:</li>
+<li class="sub-item"><strong><code>AnimeJaNai HD V3</code></strong>（SPAN アーキテクチャ）: 1080p→4K アニメの定番。<code>mpv</code> でリアルタイム 4K 再生可能なほど高速で、線のガタつき・リンギングが出ない。</li>
+<li class="sub-item"><strong><code>2x-AniSD</code> / <code>AniScale</code></strong>（<a href="https://github.com/Sirosky/Upscale-Hub" target="_blank" rel="noopener">Sirosky/Upscale-Hub</a>）: 2000年代の DVD・圧縮 720p アニメのデバンディングと忠実な復元向け。</li>
+<li class="sub-item"><strong>アニメ向け <code>RealPLKSR</code></strong>: オフライン一括エンコードで線の強弱・グラデーションを最も綺麗に保ちたいときの選択。</li>
+<li><strong>実写・汎用（捏造なし）の鉄板</strong>:</li>
+<li class="sub-item"><strong><code>4xNomosWebPhoto_RealPLKSR</code></strong>: 速度と自然さのバランス最良（バッチ処理向け）。</li>
+<li class="sub-item"><strong><code>4xNomos8kDAT</code> / <code>4xNomos8kSCHAT-L</code> / <code>Nomos8kHAT-L_otf</code></strong>: 非拡散として最高峰の写実性（重いが TensorRT で実用化）。</li>
+<li class="sub-item"><strong><code>2x-OpenProteus</code></strong>（Sirosky）: 動画復元向けに過シャープを抑えた万能モデル。</li>
+<li class="sub-item"><em>注意</em>: 古典的な <strong><code>Real-ESRGAN</code></strong> は、現代の AI 生成動画にかけると特有のボケを蝋人形のようにツルツル化させてしまうため、2026年時点では AI 動画用途には非推奨とされています。</li>
+</ul>
+<hr />
+<h2>3. 素材別の「正解」＆ おすすめ組み合わせ（RTX 4090 環境）</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>動画のジャンル</th>
+<th>第1候補（最高品質）</th>
+<th>第2候補（速度・実用重視）</th>
+<th>ポイント</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>AI 生成動画</strong>（MiniMax H3 / Veo / Wan / Kling）</td>
+<td><strong>SeedVR2（3B FP8 or 7B-sharp）</strong></td>
+<td><strong>FlashVSR+（Turbo / Untiled 4K）</strong></td>
+<td>Real-ESRGAN は避ける。短尺勝負カットは SeedVR2、本数が多いときは FlashVSR+</td>
+</tr>
+<tr>
+<td><strong>実写・劣化アーカイブ</strong>（DVD / 圧縮映像 / 暗い映像）</td>
+<td><strong>Topaz Video（Proteus / Starlight Mini）</strong> または <strong>SeedVR2</strong>（ノイズ少なめなら）</td>
+<td><strong>OpenModelDB（<code>4xNomosWebPhoto_RealPLKSR</code> / <code>2x-OpenProteus</code>）</strong></td>
+<td>ノイズ・粒状感が激しい映像は拡散系が暴走しやすいため、Topaz か非拡散モデルが安全</td>
+</tr>
+<tr>
+<td><strong>綺麗なカメラ撮影素材</strong></td>
+<td><strong>DaVinci Resolve Studio（Super Scale + UltraNR）</strong></td>
+<td><strong>OpenModelDB（<code>Nomos8k</code> 系）</strong></td>
+<td>編集タイムライン上で完結し最も自然</td>
+</tr>
+<tr>
+<td><strong>アニメ / 2D 映像</strong></td>
+<td><strong><code>AnimeJaNai HD V3</code>（SPAN）</strong> / <strong><code>2x-AniSD</code></strong> / <strong><code>RealPLKSR</code></strong></td>
+<td><strong>Video2X v6</strong> / <strong>REAL Video Enhancer</strong></td>
+<td>拡散系は輪郭線がウネる（Boiling）ため、極度に壊れた 360p 以外では非拡散が圧勝</td>
+</tr>
+</tbody></table></div>
+<h3>フレーム補間と組み合わせる場合の鉄則</h3>
+<p>2025–2026年の ComfyUI コミュニティの定石は <strong>「① 先にアップスケール → ② 後からフレーム補間」</strong> です。</p>
+<ul>
+<li>補間を先にするとフレーム数が 2.5 倍（24fps→60fps）になり、重い拡散アップスケーラーの所要時間と VRAM 消費が激増するため。また、アップスケール後のクッキリした輪郭の方がオプティカルフロー補間の精度が上がります。</li>
+<li>補間モデルの使い分け: 速いカメラパン・複雑な AI 動画は <strong>GIMM-VFI</strong>（<code>ComfyUI-GIMM-VFI</code>）、アニメや高速ドラフトは <strong>RIFE v4.x</strong>。</li>
+</ul>
+<hr />
+<h2>4. RTX 4090 ＋ Mac 環境でのおすすめ導入構成例</h2>
+<p><strong>RTX 4090（Windows）</strong> と <strong>Apple Silicon Mac</strong>（および必要に応じてクラウド GPU）を併用できる場合、追加課金ゼロで以下を揃えるのが最も強力です：</p>
+<ol>
+<li><strong>ComfyUI（RTX 4090 側）に <code>FlashVSR+</code> と <code>SeedVR2</code> の 2 つを入れる</strong></li>
+</ol>
+<ul>
+<li class="sub-item">MiniMax H3 や Veo（<code>gflow</code>）で生成した動画を <strong>4K 仕上げ</strong> にする本命セット。普段使いは <strong>FlashVSR+</strong>（高速・タイルなし4K）、ここぞというカットだけ <strong>SeedVR2</strong>。</li>
+<li class="sub-item">もし 4090（24GB）で SeedVR2 7B を BlockSwap なしでぶん回したい場合や Vivid-VR（43GB+）を試したい場合は、<strong>Colab の A100 80GB / G4 96GB</strong> に逃がすこともできます。</li>
+</ul>
+<ol>
+<li><strong>GUI でサクッと回したい用＆アニメ用に <code>REAL Video Enhancer</code>（または <code>chaiNNer</code>）＋ OpenModelDB モデルを入れる</strong></li>
+</ol>
+<ul>
+<li class="sub-item">RTX 4090 で TensorRT 爆速実行でき、Mac 側でも同じツールがそのまま動きます。</li>
+</ul>
+<hr />
+<h2>5. 未解決・見解が分かれている点（Unresolved）</h2>
+<ul>
+<li><strong>SeedVR2 3B vs 7B の優劣</strong>: コミュニティ内で評価が割れています。24GB GPU では 3B の方が速いだけでなく「破綻が少なく自然」とする意見と、勝負カットでは <code>7B-sharp</code>（INT8 ConvRot）の微細ディテールが頭一つ抜けるとする意見が併存します。</li>
+<li><strong>FlashVSR の時間的一貫性</strong>: 多くのレビューで最良クラスと評価される一方、一部のアーカイブ映像や滑らかな空のグラデーションでフリッカーやタイルのブロック感が出たとの Reddit 報告があります（最新 <strong>FlashVSR+</strong> のタイルなし 4K でどこまで解消されたかの独立長期ベンチマークはまだ出揃っていません）。</li>
+<li><strong>同一素材での統一 RTX 4090 ベンチマーク不足</strong>: まったく同じ Veo / MiniMax H3 / Wan 出力を 4K 化した際の <code>SeedVR2</code> vs <code>FlashVSR+</code> vs <code>Topaz Starlight Mini</code> の厳密な fps・VRAM・主観評価スコアの横並び一次ベンチマークは未整備です。</li>
+<li><strong>Topaz Video Personal（$299/年）の商用利用条件</strong>: 一部記事では個人非商用限定と記載される一方、代理店資料では「年商 100 万ドル未満の個人・法人」と記載があり表記が揺れています。商用導入する場合は Topaz 公式サイトの最新規約を直接確認してください。</li>
+<li><strong>新興パイプラインの長期検証</strong>: 2026年登場の <strong>LTX-2.5 22B Upscaler</strong>（Lightricks 独自ライセンスの商用条件・4090 実測 VRAM）や <strong>RelayVSR</strong> 等は、独立した長尺比較レビューがまだ少なく検証途上です。</li>
+</ul>
+  </article>
+</main>
+</body>
+</html>

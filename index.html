@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4K 動画アップスケーラー比較ビューアー</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131823;
+    --panel2: #1a2130;
+    --border: #263147;
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 14, 20, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button, select, a.nav-link {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button:hover, select:hover, a.nav-link:hover { border-color: var(--accent); color: #fff; }
+  button.active {
+    background: var(--accent);
+    color: #06121f;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  a.nav-link.report-btn {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: var(--accent);
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+  a.nav-link.drive-btn {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: #6ee7b7;
+    font-weight: 600;
+  }
+  a.dl-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--panel2);
+    color: #7dd3fc;
+    border: 1px solid var(--border);
+    margin-right: 4px;
+  }
+  a.dl-mini:hover { border-color: var(--accent); color: #fff; }
+  main {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 16px 20px 60px;
+  }
+  .clip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .clip-meta h2 { margin: 0; font-size: 16px; }
+  .clip-meta .sub { color: var(--muted); font-size: 13px; }
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .transport input[type="range"] {
+    flex: 1 1 260px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .timecode {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    color: var(--muted);
+    min-width: 118px;
+    text-align: right;
+  }
+  .wipe-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .wipe-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    user-select: none;
+    touch-action: none;
+  }
+  .wipe-inner {
+    position: absolute;
+    inset: 0;
+    transform-origin: center center;
+  }
+  .wipe-inner video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  #wipeLeftWrap {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 50% 0 0);
+  }
+  .wipe-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(0,0,0,0.85);
+    cursor: ew-resize;
+    z-index: 15;
+  }
+  .wipe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 2px solid #fff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  }
+  .wipe-label {
+    position: absolute;
+    top: 12px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: rgba(11, 14, 20, 0.82);
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .wipe-label.left { left: 12px; }
+  .wipe-label.right { right: 12px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel2);
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+  }
+  .card-video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+  }
+  .card-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transform-origin: center center;
+  }
+  .card-foot {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .metrics-box {
+    margin-top: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  .metrics-box h3 {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 780px;
+  }
+  th, td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .folder-strip {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .hidden { display: none !important; }
+  .hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🎬 4K 動画アップスケーラー比較ビューアー</div>
+  <div class="pill-group" id="clipTabs"></div>
+  <div class="pill-group">
+    <button id="btnModeWipe" class="active">2画面ワイプ比較</button>
+    <button id="btnModeGrid">全モデルグリッド同時比較</button>
+    <a class="nav-link report-btn" href="./report.html">📄 詳細レポート</a>
+    <a class="nav-link drive-btn" href="https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic" target="_blank" rel="noopener">🎬 元動画はこちら</a>
+    <a class="nav-link drive-btn" href="https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4" target="_blank" rel="noopener">📦 全生成結果 (Drive)</a>
+  </div>
+</header>
+
+<main>
+  <div class="clip-meta">
+    <div>
+      <h2 id="clipTitle"></h2>
+      <div class="sub" id="clipSubtitle"></div>
+    </div>
+    <div class="hint">ショートカット: <b>Space</b> 再生/停止 ・ <b>← / →</b> 1フレーム送り (1/24s) ・ 拡大時はドラッグで移動</div>
+  </div>
+
+  <div class="transport">
+    <button id="btnPlay">▶ 再生</button>
+    <button id="btnPrevF">◀ -1f</button>
+    <button id="btnNextF">+1f ▶</button>
+    <button id="btnLoop" class="active">🔁 ループ</button>
+    <select id="selSpeed" title="再生速度">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1.0x</option>
+    </select>
+    <select id="selZoom" title="拡大率">
+      <option value="1" selected>ズーム 1x</option>
+      <option value="2">ズーム 2x</option>
+      <option value="3">ズーム 3x</option>
+      <option value="4">ズーム 4x</option>
+    </select>
+    <button id="btnResetPan">位置リセット</button>
+    <input type="range" id="scrubber" min="0" max="1000" value="0" step="1" />
+    <span class="timecode" id="timecode">0.00s / 0.00s</span>
+  </div>
+
+  <!-- MODE 1: WIPE COMPARE -->
+  <section id="viewWipe">
+    <div class="wipe-controls">
+      <label>左 (Before): <select id="selLeft"></select></label>
+      <label>右 (After): <select id="selRight"></select></label>
+      <button id="btnSwap">⇄ 左右入替</button>
+      <span class="hint">クイック比較:</span>
+      <button class="preset-btn" data-l="flashvsr_plus" data-r="flashvsr_base">FlashVSR+ Turbo vs Base</button>
+      <button class="preset-btn" data-l="seedvr2" data-r="flashvsr_base">SeedVR2 vs FlashVSR+ Base</button>
+      <button class="preset-btn" data-l="original" data-r="flashvsr_base">Original vs FlashVSR+ Base</button>
+      <button class="preset-btn" data-l="seedvr2" data-r="openmodeldb">SeedVR2 vs RealPLKSR</button>
+    </div>
+    <div class="wipe-stage" id="wipeStage">
+      <div class="wipe-label left" id="lblLeft"></div>
+      <div class="wipe-label right" id="lblRight"></div>
+      <div class="wipe-inner" id="wipeInner">
+        <video id="vidRight" muted playsinline preload="metadata"></video>
+        <div id="wipeLeftWrap">
+          <video id="vidLeft" muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <div class="wipe-divider" id="wipeDivider">
+        <div class="wipe-handle">⇄</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODE 2: GRID -->
+  <section id="viewGrid" class="hidden">
+    <div class="grid" id="gridContainer"></div>
+  </section>
+
+  <!-- METRICS TABLE -->
+  <section class="metrics-box">
+    <h3>
+      <span>📊 実行メトリクス・Google Drive ダウンロード（選択中のクリップ）</span>
+      <span>
+        <a class="dl-mini" href="https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic" target="_blank" rel="noopener">🎬 元動画フォルダ</a>
+        <a class="dl-mini" href="https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4" target="_blank" rel="noopener">📦 全結果フォルダ</a>
+      </span>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th>モデル</th>
+          <th>出力解像度 / コーデック</th>
+          <th>内部処理・設定</th>
+          <th>実行環境</th>
+          <th>処理時間</th>
+          <th>サイズ</th>
+          <th>Google Drive</th>
+        </tr>
+      </thead>
+      <tbody id="metricsBody"></tbody>
+    </table>
+  </section>
+
+  <!-- MODEL FOLDERS -->
+  <section class="folder-strip" id="folderStrip"></section>
+</main>
+
+<script>
+const DATA = {"clips": [{"id": "clip1_480p", "title": "Clip 1: ヒューマノイド（480p → 4K）", "subtitle": "854×480 / 6.0秒 (145f) / 音声あり — 布目・光沢・背景ボケ", "orig_res": "854×480"}, {"id": "clip2_720p", "title": "Clip 2: 東京駅空撮（720p → 4K）", "subtitle": "1280×720 / 7.0秒 (169f) / 音声なし — 超高密度な建築・窓格子", "orig_res": "1280×720"}, {"id": "clip3_1080p", "title": "Clip 3: サイバーパンク部屋（1080p → 4K）", "subtitle": "1920×1080 / 10.0秒 (241f) / 音声あり — 暗部・発光モニター・配線", "orig_res": "1920×1080"}], "models": [{"id": "original", "name": "Original（元動画）", "short": "Original", "badge": "SOURCE", "color": "#94a3b8", "desc": "未処理の元動画"}, {"id": "seedvr2", "name": "SeedVR2 (3B FP8)", "short": "SeedVR2", "badge": "1-STEP DiT / 4K", "color": "#f472b6", "desc": "ByteDance 1-step 拡散 DiT（ネイティブ 4K / RTX 4090）"}, {"id": "flashvsr_base", "name": "FlashVSR+ (Base)", "short": "FlashVSR+ Base", "badge": "1-STEP DiT / HIGH FIDELITY", "color": "#06b6d4", "desc": "OpenImagingLab FlashVSR+ Base（画質優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "flashvsr_plus", "name": "FlashVSR+ (Turbo)", "short": "FlashVSR+ Turbo", "badge": "1-STEP DiT / TURBO", "color": "#38bdf8", "desc": "OpenImagingLab FlashVSR+ Turbo（速度優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "stream_diffvsr", "name": "Stream-DiffVSR", "short": "Stream-DiffVSR", "badge": "4-STEP CAUSAL / 720p→4K", "color": "#a78bfa", "desc": "ECCV 2026 因果拡散（720p ネイティブ 4x→4K / RTX 4090）"}, {"id": "openmodeldb", "name": "OpenModelDB (RealPLKSR)", "short": "RealPLKSR", "badge": "NON-DIFFUSION / 4x", "color": "#34d399", "desc": "4xNomosWebPhoto_RealPLKSR（捏造なし非拡散 / PyTorch FP16）"}, {"id": "davinci", "name": "DaVinci Resolve Studio", "short": "DaVinci", "badge": "SUPER SCALE / MAC", "color": "#fbbf24", "desc": "DaVinci Resolve Studio 21.1 Super Scale（Mac M1 Max Metal）"}], "matrix": {"clip1_480p": {"original": {"codec": "h264", "width": 854, "height": 480, "fps": "24/1", "frames": "145", "duration": 6.04, "size_mb": 0.98, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.95, "size_mb": 11.5, "elapsed_sec": 1828.88, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 9.52, "elapsed_sec": 140.67, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9/view", "drive_dl": "https://drive.google.com/uc?export=download&id=10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 11.89, "elapsed_sec": 106.5, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 30.71, "elapsed_sec": 151.6, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC/view", "drive_dl": "https://drive.google.com/uc?export=download&id=17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 15.35, "elapsed_sec": 343.35, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/18-dBE0Faq0boCCyZm32R3yvh_42K-pGv/view", "drive_dl": "https://drive.google.com/uc?export=download&id=18-dBE0Faq0boCCyZm32R3yvh_42K-pGv"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "145", "duration": 6.12, "size_mb": 10.53, "elapsed_sec": 8.25, "gpu": "Mac M1 Max", "note": "Super Scale 4x", "rel_path": "davinci/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU"}}, "clip2_720p": {"original": {"codec": "h264", "width": 1280, "height": 720, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 11.78, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/19mixz3qyao9DSYre6rJp58nGZ0uRvTPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=19mixz3qyao9DSYre6rJp58nGZ0uRvTPr"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 84.56, "elapsed_sec": 2017.37, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 73.33, "elapsed_sec": 142.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 59.56, "elapsed_sec": 117.78, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "170", "duration": 7.08, "size_mb": 96.84, "elapsed_sec": 143.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 67.97, "elapsed_sec": 1060.36, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.13, "size_mb": 39.8, "elapsed_sec": 6.21, "gpu": "Mac M1 Max", "note": "Super Scale 3x", "rel_path": "davinci/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7"}}, "clip3_1080p": {"original": {"codec": "hevc", "width": 1920, "height": 1080, "fps": "24/1", "frames": "241", "duration": 10.05, "size_mb": 5.22, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 58.18, "elapsed_sec": 2863.42, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 42.84, "elapsed_sec": 201.97, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 38.3, "elapsed_sec": 165.05, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1jLRh7fO43UqzxfG_86_klvz64CKPIQEh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jLRh7fO43UqzxfG_86_klvz64CKPIQEh"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.08, "size_mb": 74.39, "elapsed_sec": 210.01, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 36.08, "elapsed_sec": 2870.68, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.11, "size_mb": 49.38, "elapsed_sec": 46.35, "gpu": "Mac M1 Max", "note": "Super Scale 2x Enhanced (sharp=0.5, nr=0.35)", "rel_path": "davinci/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102"}}}, "drive_root": "https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4", "drive_folders": {"original": {"name": "00_Original", "id": "1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic", "url": "https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic"}, "seedvr2": {"name": "01_SeedVR2_3B_FP8", "id": "13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg", "url": "https://drive.google.com/drive/folders/13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg"}, "flashvsr_base": {"name": "02_FlashVSR_Plus_Base", "id": "1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B", "url": "https://drive.google.com/drive/folders/1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B"}, "flashvsr_plus": {"name": "03_FlashVSR_Plus_Turbo", "id": "10En717PrlFWNmQLp6fAN53Ro1Da9pKrV", "url": "https://drive.google.com/drive/folders/10En717PrlFWNmQLp6fAN53Ro1Da9pKrV"}, "stream_diffvsr": {"name": "04_Stream_DiffVSR", "id": "1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY", "url": "https://drive.google.com/drive/folders/1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY"}, "openmodeldb": {"name": "05_OpenModelDB_RealPLKSR", "id": "1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe", "url": "https://drive.google.com/drive/folders/1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe"}, "davinci": {"name": "06_DaVinci_Resolve_Studio", "id": "1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn", "url": "https://drive.google.com/drive/folders/1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn"}}};
+
+let currentClip = DATA.clips[0].id;
+let currentMode = "wipe";
+let leftModel = "flashvsr_plus";
+let rightModel = "flashvsr_base";
+let splitPct = 50;
+let isLoop = true;
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let isPlaying = false;
+let gridVideos = [];
+
+const clipTabs = document.getElementById("clipTabs");
+const clipTitle = document.getElementById("clipTitle");
+const clipSubtitle = document.getElementById("clipSubtitle");
+const btnModeWipe = document.getElementById("btnModeWipe");
+const btnModeGrid = document.getElementById("btnModeGrid");
+const viewWipe = document.getElementById("viewWipe");
+const viewGrid = document.getElementById("viewGrid");
+const gridContainer = document.getElementById("gridContainer");
+
+const btnPlay = document.getElementById("btnPlay");
+const btnPrevF = document.getElementById("btnPrevF");
+const btnNextF = document.getElementById("btnNextF");
+const btnLoop = document.getElementById("btnLoop");
+const selSpeed = document.getElementById("selSpeed");
+const selZoom = document.getElementById("selZoom");
+const btnResetPan = document.getElementById("btnResetPan");
+const scrubber = document.getElementById("scrubber");
+const timecode = document.getElementById("timecode");
+
+const selLeft = document.getElementById("selLeft");
+const selRight = document.getElementById("selRight");
+const btnSwap = document.getElementById("btnSwap");
+const lblLeft = document.getElementById("lblLeft");
+const lblRight = document.getElementById("lblRight");
+const vidLeft = document.getElementById("vidLeft");
+const vidRight = document.getElementById("vidRight");
+const wipeStage = document.getElementById("wipeStage");
+const wipeInner = document.getElementById("wipeInner");
+const wipeLeftWrap = document.getElementById("wipeLeftWrap");
+const wipeDivider = document.getElementById("wipeDivider");
+const metricsBody = document.getElementById("metricsBody");
+const folderStrip = document.getElementById("folderStrip");
+
+function getModel(id) { return DATA.models.find(m => m.id === id); }
+function getClip(id) { return DATA.clips.find(c => c.id === id); }
+function activeVideos() { return currentMode === "wipe" ? [vidLeft, vidRight] : gridVideos; }
+
+function fmtSec(s) {
+  if (s == null) return "—";
+  if (s < 60) return s.toFixed(1) + " 秒";
+  const m = Math.floor(s / 60);
+  const r = Math.round(s % 60);
+  return `${m}分${String(r).padStart(2, "0")}秒`;
+}
+
+function applyTransform() {
+  const t = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+  wipeInner.style.transform = t;
+  gridVideos.forEach(v => v.style.transform = t);
+}
+
+function setSplit(pct) {
+  splitPct = Math.max(0, Math.min(100, pct));
+  wipeLeftWrap.style.clipPath = `inset(0 ${100 - splitPct}% 0 0)`;
+  wipeDivider.style.left = `${splitPct}%`;
+}
+
+function pauseAll() {
+  isPlaying = false;
+  btnPlay.textContent = "▶ 再生";
+  [vidLeft, vidRight, ...gridVideos].forEach(v => { try { v.pause(); } catch (e) {} });
+}
+
+function playActive() {
+  const vids = activeVideos();
+  if (!vids.length) return;
+  const master = vids[0];
+  const t = master.currentTime || 0;
+  vids.forEach(v => {
+    v.playbackRate = parseFloat(selSpeed.value);
+    v.loop = isLoop;
+    if (Math.abs((v.currentTime || 0) - t) > 0.04) v.currentTime = t;
+    v.play().catch(() => {});
+  });
+  isPlaying = true;
+  btnPlay.textContent = "⏸ 停止";
+}
+
+function seekActive(t) {
+  const vids = activeVideos();
+  if (!vids.length) return;
+  const dur = vids[0].duration || 1;
+  const clamped = Math.max(0, Math.min(dur, t));
+  vids.forEach(v => { v.currentTime = clamped; });
+  updateTimeUI();
+}
+
+function updateTimeUI() {
+  const vids = activeVideos();
+  if (!vids.length) return;
+  const v = vids[0];
+  const cur = v.currentTime || 0;
+  const dur = v.duration || 0;
+  if (dur > 0) scrubber.value = Math.round((cur / dur) * 1000);
+  timecode.textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+}
+
+function syncTick() {
+  if (isPlaying) {
+    const vids = activeVideos();
+    if (vids.length > 1) {
+      const masterT = vids[0].currentTime || 0;
+      for (let i = 1; i < vids.length; i++) {
+        if (Math.abs((vids[i].currentTime || 0) - masterT) > 0.08) {
+          vids[i].currentTime = masterT;
+        }
+      }
+    }
+    updateTimeUI();
+  }
+  requestAnimationFrame(syncTick);
+}
+
+function renderClipTabs() {
+  clipTabs.innerHTML = "";
+  DATA.clips.forEach(c => {
+    const b = document.createElement("button");
+    b.textContent = c.title;
+    if (c.id === currentClip) b.classList.add("active");
+    b.onclick = () => { currentClip = c.id; loadClip(); };
+    clipTabs.appendChild(b);
+  });
+}
+
+function renderFolderStrip() {
+  folderStrip.innerHTML = '<span class="hint" style="font-weight:700;color:#e6edf7">📁 Google Drive モデル別フォルダ:</span>';
+  DATA.models.forEach(m => {
+    const f = DATA.drive_folders[m.id];
+    if (!f) return;
+    const a = document.createElement("a");
+    a.className = "dl-mini";
+    a.href = f.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = `<span class="dot" style="background:${m.color};width:8px;height:8px"></span>${m.short}`;
+    folderStrip.appendChild(a);
+  });
+}
+
+function populateSelects() {
+  [selLeft, selRight].forEach(sel => {
+    sel.innerHTML = "";
+    DATA.models.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name;
+      sel.appendChild(opt);
+    });
+  });
+  selLeft.value = leftModel;
+  selRight.value = rightModel;
+}
+
+function loadWipeVideos(preserveTime = 0) {
+  const lm = getModel(leftModel);
+  const rm = getModel(rightModel);
+  const lInfo = DATA.matrix[currentClip][leftModel];
+  const rInfo = DATA.matrix[currentClip][rightModel];
+  lblLeft.textContent = `◀ ${lm.name} (${lInfo.width}×${lInfo.height})`;
+  lblRight.textContent = `${rm.name} (${rInfo.width}×${rInfo.height}) ▶`;
+  vidLeft.src = lInfo.rel_path;
+  vidRight.src = rInfo.rel_path;
+  vidLeft.loop = isLoop;
+  vidRight.loop = isLoop;
+  vidLeft.onloadedmetadata = () => {
+    if (preserveTime > 0) vidLeft.currentTime = Math.min(preserveTime, vidLeft.duration || preserveTime);
+    updateTimeUI();
+  };
+  vidRight.onloadedmetadata = () => {
+    if (preserveTime > 0) vidRight.currentTime = Math.min(preserveTime, vidRight.duration || preserveTime);
+  };
+}
+
+function buildGrid() {
+  gridContainer.innerHTML = "";
+  gridVideos = [];
+  DATA.models.forEach(m => {
+    const info = DATA.matrix[currentClip][m.id];
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-title"><span class="dot" style="background:${m.color}"></span>${m.name}</div>
+        <span class="badge">${m.badge}</span>
+      </div>
+      <div class="card-video-wrap"><video muted playsinline preload="metadata" src="${info.rel_path}"></video></div>
+      <div class="card-foot">
+        <span>${info.width}×${info.height} ・ ${info.size_mb} MB ・ ${fmtSec(info.elapsed_sec)}</span>
+        <span>
+          <a class="dl-mini" href="${info.drive_dl}" target="_blank" rel="noopener">⬇ DL</a>
+          <button class="btn-inspect" data-mid="${m.id}">ワイプ比較 ▶</button>
+        </span>
+      </div>
+    `;
+    const v = card.querySelector("video");
+    v.loop = isLoop;
+    gridVideos.push(v);
+    card.querySelector(".btn-inspect").onclick = () => {
+      rightModel = m.id;
+      leftModel = m.id === "original" ? "seedvr2" : "original";
+      selLeft.value = leftModel;
+      selRight.value = rightModel;
+      switchMode("wipe");
+    };
+    gridContainer.appendChild(card);
+  });
+  applyTransform();
+}
+
+function renderMetrics() {
+  metricsBody.innerHTML = "";
+  DATA.models.forEach(m => {
+    const info = DATA.matrix[currentClip][m.id];
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><span class="dot" style="background:${m.color};margin-right:8px"></span><b>${m.name}</b><div class="hint">${m.desc}</div></td>
+      <td>${info.width}×${info.height} (${info.codec})</td>
+      <td>${info.note || "—"}</td>
+      <td>${info.gpu || "—"}</td>
+      <td><b>${fmtSec(info.elapsed_sec)}</b></td>
+      <td>${info.size_mb.toFixed(2)} MB</td>
+      <td>
+        <a class="dl-mini" href="${info.drive_dl}" target="_blank" rel="noopener">⬇ DL</a>
+        <a class="dl-mini" href="${info.drive_view}" target="_blank" rel="noopener">👁 開く</a>
+      </td>
+    `;
+    metricsBody.appendChild(tr);
+  });
+}
+
+function loadClip() {
+  pauseAll();
+  renderClipTabs();
+  const c = getClip(currentClip);
+  clipTitle.textContent = c.title;
+  clipSubtitle.textContent = c.subtitle;
+  loadWipeVideos(0);
+  if (currentMode === "grid") buildGrid();
+  renderMetrics();
+  setSplit(splitPct);
+}
+
+function switchMode(mode) {
+  pauseAll();
+  currentMode = mode;
+  btnModeWipe.classList.toggle("active", mode === "wipe");
+  btnModeGrid.classList.toggle("active", mode === "grid");
+  viewWipe.classList.toggle("hidden", mode !== "wipe");
+  viewGrid.classList.toggle("hidden", mode !== "grid");
+  if (mode === "wipe") loadWipeVideos(0);
+  else buildGrid();
+  updateTimeUI();
+}
+
+btnModeWipe.onclick = () => switchMode("wipe");
+btnModeGrid.onclick = () => switchMode("grid");
+btnPlay.onclick = () => isPlaying ? pauseAll() : playActive();
+btnPrevF.onclick = () => { pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) - 1/24); };
+btnNextF.onclick = () => { pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) + 1/24); };
+btnLoop.onclick = () => {
+  isLoop = !isLoop;
+  btnLoop.classList.toggle("active", isLoop);
+  [vidLeft, vidRight, ...gridVideos].forEach(v => v.loop = isLoop);
+};
+selSpeed.onchange = () => {
+  const r = parseFloat(selSpeed.value);
+  [vidLeft, vidRight, ...gridVideos].forEach(v => v.playbackRate = r);
+};
+selZoom.onchange = () => {
+  zoom = parseFloat(selZoom.value);
+  if (zoom === 1) { panX = 0; panY = 0; }
+  applyTransform();
+};
+btnResetPan.onclick = () => { zoom = 1; panX = 0; panY = 0; selZoom.value = "1"; applyTransform(); };
+scrubber.oninput = () => {
+  const dur = activeVideos()[0]?.duration || 0;
+  if (dur > 0) seekActive((scrubber.value / 1000) * dur);
+};
+
+selLeft.onchange = () => { leftModel = selLeft.value; const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t); };
+selRight.onchange = () => { rightModel = selRight.value; const t = vidRight.currentTime || 0; pauseAll(); loadWipeVideos(t); };
+btnSwap.onclick = () => {
+  const tmp = leftModel; leftModel = rightModel; rightModel = tmp;
+  selLeft.value = leftModel; selRight.value = rightModel;
+  const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t);
+};
+document.querySelectorAll(".preset-btn").forEach(b => {
+  b.onclick = () => {
+    leftModel = b.dataset.l; rightModel = b.dataset.r;
+    selLeft.value = leftModel; selRight.value = rightModel;
+    const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t);
+  };
+});
+
+let dragMode = null;
+let startX = 0, startY = 0, startPanX = 0, startPanY = 0;
+wipeDivider.addEventListener("pointerdown", e => {
+  dragMode = "split";
+  wipeDivider.setPointerCapture(e.pointerId);
+  e.stopPropagation();
+});
+wipeStage.addEventListener("pointerdown", e => {
+  if (e.target === wipeDivider || wipeDivider.contains(e.target)) return;
+  if (zoom > 1) {
+    dragMode = "pan";
+    startX = e.clientX; startY = e.clientY;
+    startPanX = panX; startPanY = panY;
+  } else {
+    dragMode = "split";
+    const rect = wipeStage.getBoundingClientRect();
+    setSplit(((e.clientX - rect.left) / rect.width) * 100);
+  }
+  wipeStage.setPointerCapture(e.pointerId);
+});
+window.addEventListener("pointermove", e => {
+  if (dragMode === "split") {
+    const rect = wipeStage.getBoundingClientRect();
+    setSplit(((e.clientX - rect.left) / rect.width) * 100);
+  } else if (dragMode === "pan") {
+    panX = startPanX + (e.clientX - startX);
+    panY = startPanY + (e.clientY - startY);
+    applyTransform();
+  }
+});
+window.addEventListener("pointerup", () => { dragMode = null; });
+
+window.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); isPlaying ? pauseAll() : playActive(); }
+  if (e.code === "ArrowLeft") { e.preventDefault(); pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) - 1/24); }
+  if (e.code === "ArrowRight") { e.preventDefault(); pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) + 1/24); }
+});
+
+populateSelects();
+renderFolderStrip();
+loadClip();
+syncTick();
+</script>
+</body>
+</html>
