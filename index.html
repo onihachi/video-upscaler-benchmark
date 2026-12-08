@@ -23,18 +23,20 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", sans-serif;
     line-height: 1.5;
   }
+
+  /* Top Header — 3 clear zones: Brand | Mode Group | Docs/Download Group */
   header {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(11, 14, 20, 0.92);
+    background: rgba(11, 14, 20, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 12px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     justify-content: space-between;
   }
   .brand {
@@ -45,12 +47,53 @@
     align-items: center;
     gap: 8px;
   }
-  .pill-group {
+  .header-right {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
     align-items: center;
+    gap: 12px;
   }
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .ctrl-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+  .seg-wrap {
+    display: inline-flex;
+    background: var(--bg);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-wrap button {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .seg-wrap button:hover {
+    color: var(--text);
+  }
+  .seg-wrap button.active {
+    background: var(--accent);
+    color: #06121f;
+    font-weight: 700;
+  }
+
   button, select, a.nav-link {
     background: var(--panel2);
     color: var(--text);
@@ -74,15 +117,17 @@
   }
   a.nav-link.report-btn {
     background: rgba(56, 189, 248, 0.14);
-    border-color: var(--accent);
+    border-color: rgba(56, 189, 248, 0.55);
     color: #7dd3fc;
     font-weight: 700;
+    padding: 5px 11px;
   }
   a.nav-link.drive-btn {
     background: rgba(52, 211, 153, 0.12);
     border-color: rgba(52, 211, 153, 0.5);
     color: #6ee7b7;
     font-weight: 600;
+    padding: 5px 11px;
   }
   a.dl-mini {
     display: inline-flex;
@@ -99,25 +144,128 @@
     margin-right: 4px;
   }
   a.dl-mini:hover { border-color: var(--accent); color: #fff; }
+
   main {
     max-width: 1680px;
     margin: 0 auto;
-    padding: 16px 20px 60px;
+    padding: 18px 20px 60px;
   }
-  .clip-meta {
+
+  /* Prominent 3-Clip Selector */
+  .clip-section {
+    margin-bottom: 16px;
+  }
+  .clip-section-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding: 10px 14px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
-  .clip-meta h2 { margin: 0; font-size: 16px; }
-  .clip-meta .sub { color: var(--muted); font-size: 13px; }
+  .clip-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .clip-count-pill {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11px;
+  }
+  .clip-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .clip-cards { grid-template-columns: 1fr; }
+  }
+  .clip-card {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.18s ease;
+    position: relative;
+  }
+  .clip-card:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: var(--panel2);
+    transform: translateY(-1px);
+  }
+  .clip-card.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(19, 24, 35, 0.96));
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 24px rgba(56, 189, 248, 0.14);
+  }
+  .clip-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .clip-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .clip-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+  }
+  .clip-card.active .clip-num {
+    background: var(--accent);
+    color: #06121f;
+  }
+  .clip-res {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .clip-active-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    opacity: 0;
+  }
+  .clip-card.active .clip-active-tag {
+    opacity: 1;
+  }
+  .clip-card-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-top: 2px;
+  }
+  .clip-card-detail {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Transport bar */
   .transport {
     display: flex;
     flex-wrap: wrap;
@@ -141,12 +289,21 @@
     min-width: 118px;
     text-align: right;
   }
+
+  /* Wipe controls */
   .wipe-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     margin-bottom: 10px;
+  }
+  .wipe-controls label {
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .wipe-stage {
     position: relative;
@@ -220,6 +377,8 @@
   }
   .wipe-label.left { left: 12px; }
   .wipe-label.right { right: 12px; }
+
+  /* Grid view */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -286,6 +445,8 @@
     justify-content: space-between;
     align-items: center;
   }
+
+  /* Metrics table & bottom folders */
   .metrics-box {
     margin-top: 22px;
     background: var(--panel);
@@ -336,35 +497,39 @@
 <body>
 <header>
   <div class="brand">🎬 4K 動画アップスケーラー比較ビューアー</div>
-  <div class="pill-group" id="clipTabs"></div>
-  <div class="pill-group">
-    <button id="btnModeWipe" class="active">2画面ワイプ比較</button>
-    <button id="btnModeGrid">全モデルグリッド同時比較</button>
-    <a class="nav-link report-btn" href="./report.html">📄 詳細レポート</a>
-    <a class="nav-link drive-btn" href="https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic" target="_blank" rel="noopener">🎬 元動画はこちら</a>
-    <a class="nav-link drive-btn" href="https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4" target="_blank" rel="noopener">📦 全生成結果 (Drive)</a>
+  <div class="header-right">
+    <div class="ctrl-group">
+      <span class="ctrl-group-label">表示モード</span>
+      <div class="seg-wrap">
+        <button id="btnModeWipe" class="active">2画面ワイプ比較</button>
+        <button id="btnModeGrid">全モデルグリッド同時比較</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-group-label">資料・DL</span>
+      <a class="nav-link report-btn" href="./report.html">📄 詳細レポート</a>
+      <a class="nav-link drive-btn" href="https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4" target="_blank" rel="noopener">📦 全生成結果 (Drive)</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="clip-meta">
-    <div>
-      <h2 id="clipTitle"></h2>
-      <div class="sub" id="clipSubtitle"></div>
+  <!-- 3-CLIP SELECTOR -->
+  <section class="clip-section">
+    <div class="clip-section-head">
+      <div class="clip-section-title">
+        <span>比較素材を切り替え</span>
+        <span class="clip-count-pill">全 3 素材</span>
+      </div>
+      <div class="hint">ショートカット: <b>Space</b> 再生/停止 ・ <b>← / →</b> 1フレーム送り ・ 拡大時はドラッグで移動</div>
     </div>
-    <div class="hint">ショートカット: <b>Space</b> 再生/停止 ・ <b>← / →</b> 1フレーム送り (1/24s) ・ 拡大時はドラッグで移動</div>
-  </div>
+    <div class="clip-cards" id="clipTabs"></div>
+  </section>
 
+  <!-- TRANSPORT BAR -->
   <div class="transport">
     <button id="btnPlay">▶ 再生</button>
-    <button id="btnPrevF">◀ -1f</button>
-    <button id="btnNextF">+1f ▶</button>
     <button id="btnLoop" class="active">🔁 ループ</button>
-    <select id="selSpeed" title="再生速度">
-      <option value="0.25">0.25x</option>
-      <option value="0.5">0.5x</option>
-      <option value="1" selected>1.0x</option>
-    </select>
     <select id="selZoom" title="拡大率">
       <option value="1" selected>ズーム 1x</option>
       <option value="2">ズーム 2x</option>
@@ -381,12 +546,6 @@
     <div class="wipe-controls">
       <label>左 (Before): <select id="selLeft"></select></label>
       <label>右 (After): <select id="selRight"></select></label>
-      <button id="btnSwap">⇄ 左右入替</button>
-      <span class="hint">クイック比較:</span>
-      <button class="preset-btn" data-l="flashvsr_plus" data-r="flashvsr_base">FlashVSR+ Turbo vs Base</button>
-      <button class="preset-btn" data-l="seedvr2" data-r="flashvsr_base">SeedVR2 vs FlashVSR+ Base</button>
-      <button class="preset-btn" data-l="original" data-r="flashvsr_base">Original vs FlashVSR+ Base</button>
-      <button class="preset-btn" data-l="seedvr2" data-r="openmodeldb">SeedVR2 vs RealPLKSR</button>
     </div>
     <div class="wipe-stage" id="wipeStage">
       <div class="wipe-label left" id="lblLeft"></div>
@@ -438,7 +597,7 @@
 </main>
 
 <script>
-const DATA = {"clips": [{"id": "clip1_480p", "title": "Clip 1: ヒューマノイド（480p → 4K）", "subtitle": "854×480 / 6.0秒 (145f) / 音声あり — 布目・光沢・背景ボケ", "orig_res": "854×480"}, {"id": "clip2_720p", "title": "Clip 2: 東京駅空撮（720p → 4K）", "subtitle": "1280×720 / 7.0秒 (169f) / 音声なし — 超高密度な建築・窓格子", "orig_res": "1280×720"}, {"id": "clip3_1080p", "title": "Clip 3: サイバーパンク部屋（1080p → 4K）", "subtitle": "1920×1080 / 10.0秒 (241f) / 音声あり — 暗部・発光モニター・配線", "orig_res": "1920×1080"}], "models": [{"id": "original", "name": "Original（元動画）", "short": "Original", "badge": "SOURCE", "color": "#94a3b8", "desc": "未処理の元動画"}, {"id": "seedvr2", "name": "SeedVR2 (3B FP8)", "short": "SeedVR2", "badge": "1-STEP DiT / 4K", "color": "#f472b6", "desc": "ByteDance 1-step 拡散 DiT（ネイティブ 4K / RTX 4090）"}, {"id": "flashvsr_base", "name": "FlashVSR+ (Base)", "short": "FlashVSR+ Base", "badge": "1-STEP DiT / HIGH FIDELITY", "color": "#06b6d4", "desc": "OpenImagingLab FlashVSR+ Base（画質優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "flashvsr_plus", "name": "FlashVSR+ (Turbo)", "short": "FlashVSR+ Turbo", "badge": "1-STEP DiT / TURBO", "color": "#38bdf8", "desc": "OpenImagingLab FlashVSR+ Turbo（速度優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "stream_diffvsr", "name": "Stream-DiffVSR", "short": "Stream-DiffVSR", "badge": "4-STEP CAUSAL / 720p→4K", "color": "#a78bfa", "desc": "ECCV 2026 因果拡散（720p ネイティブ 4x→4K / RTX 4090）"}, {"id": "openmodeldb", "name": "OpenModelDB (RealPLKSR)", "short": "RealPLKSR", "badge": "NON-DIFFUSION / 4x", "color": "#34d399", "desc": "4xNomosWebPhoto_RealPLKSR（捏造なし非拡散 / PyTorch FP16）"}, {"id": "davinci", "name": "DaVinci Resolve Studio", "short": "DaVinci", "badge": "SUPER SCALE / MAC", "color": "#fbbf24", "desc": "DaVinci Resolve Studio 21.1 Super Scale（Mac M1 Max Metal）"}], "matrix": {"clip1_480p": {"original": {"codec": "h264", "width": 854, "height": 480, "fps": "24/1", "frames": "145", "duration": 6.04, "size_mb": 0.98, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.95, "size_mb": 11.5, "elapsed_sec": 1828.88, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 9.52, "elapsed_sec": 140.67, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9/view", "drive_dl": "https://drive.google.com/uc?export=download&id=10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 11.89, "elapsed_sec": 106.5, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 30.71, "elapsed_sec": 151.6, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC/view", "drive_dl": "https://drive.google.com/uc?export=download&id=17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 15.35, "elapsed_sec": 343.35, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/18-dBE0Faq0boCCyZm32R3yvh_42K-pGv/view", "drive_dl": "https://drive.google.com/uc?export=download&id=18-dBE0Faq0boCCyZm32R3yvh_42K-pGv"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "145", "duration": 6.12, "size_mb": 10.53, "elapsed_sec": 8.25, "gpu": "Mac M1 Max", "note": "Super Scale 4x", "rel_path": "davinci/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU"}}, "clip2_720p": {"original": {"codec": "h264", "width": 1280, "height": 720, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 11.78, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/19mixz3qyao9DSYre6rJp58nGZ0uRvTPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=19mixz3qyao9DSYre6rJp58nGZ0uRvTPr"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 84.56, "elapsed_sec": 2017.37, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 73.33, "elapsed_sec": 142.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 59.56, "elapsed_sec": 117.78, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "170", "duration": 7.08, "size_mb": 96.84, "elapsed_sec": 143.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 67.97, "elapsed_sec": 1060.36, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.13, "size_mb": 39.8, "elapsed_sec": 6.21, "gpu": "Mac M1 Max", "note": "Super Scale 3x", "rel_path": "davinci/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7"}}, "clip3_1080p": {"original": {"codec": "hevc", "width": 1920, "height": 1080, "fps": "24/1", "frames": "241", "duration": 10.05, "size_mb": 5.22, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 58.18, "elapsed_sec": 2863.42, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 42.84, "elapsed_sec": 201.97, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 38.3, "elapsed_sec": 165.05, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1jLRh7fO43UqzxfG_86_klvz64CKPIQEh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jLRh7fO43UqzxfG_86_klvz64CKPIQEh"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.08, "size_mb": 74.39, "elapsed_sec": 210.01, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 36.08, "elapsed_sec": 2870.68, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.11, "size_mb": 49.38, "elapsed_sec": 46.35, "gpu": "Mac M1 Max", "note": "Super Scale 2x Enhanced (sharp=0.5, nr=0.35)", "rel_path": "davinci/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102"}}}, "drive_root": "https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4", "drive_folders": {"original": {"name": "00_Original", "id": "1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic", "url": "https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic"}, "seedvr2": {"name": "01_SeedVR2_3B_FP8", "id": "13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg", "url": "https://drive.google.com/drive/folders/13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg"}, "flashvsr_base": {"name": "02_FlashVSR_Plus_Base", "id": "1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B", "url": "https://drive.google.com/drive/folders/1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B"}, "flashvsr_plus": {"name": "03_FlashVSR_Plus_Turbo", "id": "10En717PrlFWNmQLp6fAN53Ro1Da9pKrV", "url": "https://drive.google.com/drive/folders/10En717PrlFWNmQLp6fAN53Ro1Da9pKrV"}, "stream_diffvsr": {"name": "04_Stream_DiffVSR", "id": "1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY", "url": "https://drive.google.com/drive/folders/1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY"}, "openmodeldb": {"name": "05_OpenModelDB_RealPLKSR", "id": "1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe", "url": "https://drive.google.com/drive/folders/1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe"}, "davinci": {"name": "06_DaVinci_Resolve_Studio", "id": "1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn", "url": "https://drive.google.com/drive/folders/1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn"}}};
+const DATA = {"clips": [{"id": "clip1_480p", "title": "Clip 1: ヒューマノイド（480p → 4K）", "subtitle": "854×480 / 6.0秒 (145f) / 音声あり — 布目・光沢・背景ボケ", "orig_res": "854×480", "num": "CLIP 1", "res": "480p → 4K", "name": "ヒューマノイド", "detail": "6.0秒 (145f) ・ 音声あり ・ 布目・光沢・背景ボケ"}, {"id": "clip2_720p", "title": "Clip 2: 東京駅空撮（720p → 4K）", "subtitle": "1280×720 / 7.0秒 (169f) / 音声なし — 超高密度な建築・窓格子", "orig_res": "1280×720", "num": "CLIP 2", "res": "720p → 4K", "name": "東京駅空撮", "detail": "7.0秒 (169f) ・ 音声なし ・ 超高密度な建築・窓格子"}, {"id": "clip3_1080p", "title": "Clip 3: サイバーパンク部屋（1080p → 4K）", "subtitle": "1920×1080 / 10.0秒 (241f) / 音声あり — 暗部・発光モニター・配線", "orig_res": "1920×1080", "num": "CLIP 3", "res": "1080p → 4K", "name": "サイバーパンク部屋", "detail": "10.0秒 (241f) ・ 音声あり ・ 暗部・発光モニター・配線"}], "models": [{"id": "original", "name": "Original（元動画）", "short": "Original", "badge": "SOURCE", "color": "#94a3b8", "desc": "未処理の元動画"}, {"id": "seedvr2", "name": "SeedVR2 (3B FP8)", "short": "SeedVR2", "badge": "1-STEP DiT / 4K", "color": "#f472b6", "desc": "ByteDance 1-step 拡散 DiT（ネイティブ 4K / RTX 4090）"}, {"id": "flashvsr_base", "name": "FlashVSR+ (Base)", "short": "FlashVSR+ Base", "badge": "1-STEP DiT / HIGH FIDELITY", "color": "#06b6d4", "desc": "OpenImagingLab FlashVSR+ Base（画質優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "flashvsr_plus", "name": "FlashVSR+ (Turbo)", "short": "FlashVSR+ Turbo", "badge": "1-STEP DiT / TURBO", "color": "#38bdf8", "desc": "OpenImagingLab FlashVSR+ Turbo（速度優先ウェイト / Triton Block-Sparse / RTX 4090）"}, {"id": "stream_diffvsr", "name": "Stream-DiffVSR", "short": "Stream-DiffVSR", "badge": "4-STEP CAUSAL / 720p→4K", "color": "#a78bfa", "desc": "ECCV 2026 因果拡散（720p ネイティブ 4x→4K / RTX 4090）"}, {"id": "openmodeldb", "name": "OpenModelDB (RealPLKSR)", "short": "RealPLKSR", "badge": "NON-DIFFUSION / 4x", "color": "#34d399", "desc": "4xNomosWebPhoto_RealPLKSR（捏造なし非拡散 / PyTorch FP16）"}, {"id": "davinci", "name": "DaVinci Resolve Studio", "short": "DaVinci", "badge": "SUPER SCALE / MAC", "color": "#fbbf24", "desc": "DaVinci Resolve Studio 21.1 Super Scale（Mac M1 Max Metal）"}], "matrix": {"clip1_480p": {"original": {"codec": "h264", "width": 854, "height": 480, "fps": "24/1", "frames": "145", "duration": 6.04, "size_mb": 0.98, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1KjcSp9I1sIDmHMK0yFkHScXMjzzDTXOg"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.95, "size_mb": 11.5, "elapsed_sec": 1828.88, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1BUUgb6PebL6yVk8HNAGB3zN0Fwbp8qFz"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 9.52, "elapsed_sec": 140.67, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9/view", "drive_dl": "https://drive.google.com/uc?export=download&id=10HIZUUeeSKqoH263vUbn0xHCZSiyhHX9"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "142", "duration": 5.92, "size_mb": 11.89, "elapsed_sec": 106.5, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c4xvv4FI-KNy2GNv7Eh2dxMPJZ3TxBhL"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 30.71, "elapsed_sec": 151.6, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC/view", "drive_dl": "https://drive.google.com/uc?export=download&id=17Q6S5Rbr6aVBn16VCJ27vonEv7r0EpnC"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "141", "duration": 5.95, "size_mb": 15.35, "elapsed_sec": 343.35, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/18-dBE0Faq0boCCyZm32R3yvh_42K-pGv/view", "drive_dl": "https://drive.google.com/uc?export=download&id=18-dBE0Faq0boCCyZm32R3yvh_42K-pGv"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "145", "duration": 6.12, "size_mb": 10.53, "elapsed_sec": 8.25, "gpu": "Mac M1 Max", "note": "Super Scale 4x", "rel_path": "davinci/clip1_480p.mp4", "drive_view": "https://drive.google.com/file/d/1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1ex6hmdNmedMZVRLfzBMi89sxeflwcfKU"}}, "clip2_720p": {"original": {"codec": "h264", "width": 1280, "height": 720, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 11.78, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/19mixz3qyao9DSYre6rJp58nGZ0uRvTPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=19mixz3qyao9DSYre6rJp58nGZ0uRvTPr"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 84.56, "elapsed_sec": 2017.37, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YCxyT1r_pq_NrVYQsUA05qkNnCxZZhfS"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 73.33, "elapsed_sec": 142.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YeIJVWh2qTD70bCe-fFXSJByA1JcH8v1"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 59.56, "elapsed_sec": 117.78, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQmBw9sdhLFVgf76wQgl6nqvAhQ3HLPr"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "170", "duration": 7.08, "size_mb": 96.84, "elapsed_sec": 143.35, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1_rhV9qiZUfCSilIoI-ddcPid_G6ADz0M"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.04, "size_mb": 67.97, "elapsed_sec": 1060.36, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jBQLNOBe1cAO06w2HLUfiHIOML7Iq51m"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "169", "duration": 7.13, "size_mb": 39.8, "elapsed_sec": 6.21, "gpu": "Mac M1 Max", "note": "Super Scale 3x", "rel_path": "davinci/clip2_720p.mp4", "drive_view": "https://drive.google.com/file/d/1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1Zz7XkYANDmsnEhXahmGBYQLXuU1BaU_7"}}, "clip3_1080p": {"original": {"codec": "hevc", "width": 1920, "height": 1080, "fps": "24/1", "frames": "241", "duration": 10.05, "size_mb": 5.22, "elapsed_sec": null, "gpu": "-", "note": "Source", "rel_path": "original/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1YVg0WtQ451Fg7OnTn1XK6XztYLFeeAdy"}, "seedvr2": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 58.18, "elapsed_sec": 2863.42, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native res=2160", "rel_path": "seedvr2/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1c0KjkfrWacYYAHatilgFhYFVh-wA9kr_"}, "flashvsr_base": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 42.84, "elapsed_sec": 201.97, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_base/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1JnxCBzG2xjRoLjgeHYfqJMmJUVcAQBCu"}, "flashvsr_plus": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 38.3, "elapsed_sec": 165.05, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "native 2560x1408", "rel_path": "flashvsr_plus/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1jLRh7fO43UqzxfG_86_klvz64CKPIQEh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1jLRh7fO43UqzxfG_86_klvz64CKPIQEh"}, "stream_diffvsr": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.08, "size_mb": 74.39, "elapsed_sec": 210.01, "gpu": "Windows NVIDIA GeForce RTX 4090 (24GB)", "note": "in 320x180 → 4x 1280x720", "rel_path": "stream_diffvsr/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1im-eukDN-NTV7EH-QlE0RbBpox1GCuwx"}, "openmodeldb": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.04, "size_mb": 36.08, "elapsed_sec": 2870.68, "gpu": "Colab Tesla T4 (15GB)", "note": "4x tiled FP16", "rel_path": "openmodeldb/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1nQkHT6CVhdAwBtPSLjHoqx8kUUYkS3Mh"}, "davinci": {"codec": "h264", "width": 3840, "height": 2160, "fps": "24/1", "frames": "241", "duration": 10.11, "size_mb": 49.38, "elapsed_sec": 46.35, "gpu": "Mac M1 Max", "note": "Super Scale 2x Enhanced (sharp=0.5, nr=0.35)", "rel_path": "davinci/clip3_1080p.mp4", "drive_view": "https://drive.google.com/file/d/1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102/view", "drive_dl": "https://drive.google.com/uc?export=download&id=1XQSZVwBWMc0SxAzlCmR9Xx83jHoul102"}}}, "drive_root": "https://drive.google.com/drive/folders/19uPsr5chsVO5TJbh776rfpyENf1hcYv4", "drive_folders": {"original": {"name": "00_Original", "id": "1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic", "url": "https://drive.google.com/drive/folders/1fZ-9pZPKFg_wipv6SXgkmzf-kAD1onic"}, "seedvr2": {"name": "01_SeedVR2_3B_FP8", "id": "13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg", "url": "https://drive.google.com/drive/folders/13t7iyy5RqVb4MqNJM_bDqrNx-WBIMTSg"}, "flashvsr_base": {"name": "02_FlashVSR_Plus_Base", "id": "1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B", "url": "https://drive.google.com/drive/folders/1Cx3qcEQ2VSNLUO73FtRgjXclXoLLv9-B"}, "flashvsr_plus": {"name": "03_FlashVSR_Plus_Turbo", "id": "10En717PrlFWNmQLp6fAN53Ro1Da9pKrV", "url": "https://drive.google.com/drive/folders/10En717PrlFWNmQLp6fAN53Ro1Da9pKrV"}, "stream_diffvsr": {"name": "04_Stream_DiffVSR", "id": "1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY", "url": "https://drive.google.com/drive/folders/1FhYxZg8UJ14YCPTJZQFnG-FPcK0I2-FY"}, "openmodeldb": {"name": "05_OpenModelDB_RealPLKSR", "id": "1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe", "url": "https://drive.google.com/drive/folders/1PgNml15Cl3yUcefBgfucQY1cFnO6UEbe"}, "davinci": {"name": "06_DaVinci_Resolve_Studio", "id": "1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn", "url": "https://drive.google.com/drive/folders/1GfqzPnObu2fXN6FZq-DlkHhhSOnFAsvn"}}};
 
 let currentClip = DATA.clips[0].id;
 let currentMode = "wipe";
@@ -453,8 +612,6 @@ let isPlaying = false;
 let gridVideos = [];
 
 const clipTabs = document.getElementById("clipTabs");
-const clipTitle = document.getElementById("clipTitle");
-const clipSubtitle = document.getElementById("clipSubtitle");
 const btnModeWipe = document.getElementById("btnModeWipe");
 const btnModeGrid = document.getElementById("btnModeGrid");
 const viewWipe = document.getElementById("viewWipe");
@@ -462,10 +619,7 @@ const viewGrid = document.getElementById("viewGrid");
 const gridContainer = document.getElementById("gridContainer");
 
 const btnPlay = document.getElementById("btnPlay");
-const btnPrevF = document.getElementById("btnPrevF");
-const btnNextF = document.getElementById("btnNextF");
 const btnLoop = document.getElementById("btnLoop");
-const selSpeed = document.getElementById("selSpeed");
 const selZoom = document.getElementById("selZoom");
 const btnResetPan = document.getElementById("btnResetPan");
 const scrubber = document.getElementById("scrubber");
@@ -473,7 +627,6 @@ const timecode = document.getElementById("timecode");
 
 const selLeft = document.getElementById("selLeft");
 const selRight = document.getElementById("selRight");
-const btnSwap = document.getElementById("btnSwap");
 const lblLeft = document.getElementById("lblLeft");
 const lblRight = document.getElementById("lblRight");
 const vidLeft = document.getElementById("vidLeft");
@@ -486,7 +639,6 @@ const metricsBody = document.getElementById("metricsBody");
 const folderStrip = document.getElementById("folderStrip");
 
 function getModel(id) { return DATA.models.find(m => m.id === id); }
-function getClip(id) { return DATA.clips.find(c => c.id === id); }
 function activeVideos() { return currentMode === "wipe" ? [vidLeft, vidRight] : gridVideos; }
 
 function fmtSec(s) {
@@ -521,7 +673,6 @@ function playActive() {
   const master = vids[0];
   const t = master.currentTime || 0;
   vids.forEach(v => {
-    v.playbackRate = parseFloat(selSpeed.value);
     v.loop = isLoop;
     if (Math.abs((v.currentTime || 0) - t) > 0.04) v.currentTime = t;
     v.play().catch(() => {});
@@ -568,11 +719,22 @@ function syncTick() {
 function renderClipTabs() {
   clipTabs.innerHTML = "";
   DATA.clips.forEach(c => {
-    const b = document.createElement("button");
-    b.textContent = c.title;
-    if (c.id === currentClip) b.classList.add("active");
-    b.onclick = () => { currentClip = c.id; loadClip(); };
-    clipTabs.appendChild(b);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "clip-card" + (c.id === currentClip ? " active" : "");
+    card.innerHTML = `
+      <div class="clip-card-top">
+        <div class="clip-card-badges">
+          <span class="clip-num">${c.num || ""}</span>
+          <span class="clip-res">${c.res || c.orig_res}</span>
+        </div>
+        <span class="clip-active-tag">● 表示中</span>
+      </div>
+      <div class="clip-card-name">${c.name || c.title}</div>
+      <div class="clip-card-detail">${c.detail || c.subtitle}</div>
+    `;
+    card.onclick = () => { currentClip = c.id; loadClip(); };
+    clipTabs.appendChild(card);
   });
 }
 
@@ -685,9 +847,6 @@ function renderMetrics() {
 function loadClip() {
   pauseAll();
   renderClipTabs();
-  const c = getClip(currentClip);
-  clipTitle.textContent = c.title;
-  clipSubtitle.textContent = c.subtitle;
   loadWipeVideos(0);
   if (currentMode === "grid") buildGrid();
   renderMetrics();
@@ -709,16 +868,10 @@ function switchMode(mode) {
 btnModeWipe.onclick = () => switchMode("wipe");
 btnModeGrid.onclick = () => switchMode("grid");
 btnPlay.onclick = () => isPlaying ? pauseAll() : playActive();
-btnPrevF.onclick = () => { pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) - 1/24); };
-btnNextF.onclick = () => { pauseAll(); seekActive((activeVideos()[0]?.currentTime || 0) + 1/24); };
 btnLoop.onclick = () => {
   isLoop = !isLoop;
   btnLoop.classList.toggle("active", isLoop);
   [vidLeft, vidRight, ...gridVideos].forEach(v => v.loop = isLoop);
-};
-selSpeed.onchange = () => {
-  const r = parseFloat(selSpeed.value);
-  [vidLeft, vidRight, ...gridVideos].forEach(v => v.playbackRate = r);
 };
 selZoom.onchange = () => {
   zoom = parseFloat(selZoom.value);
@@ -733,18 +886,6 @@ scrubber.oninput = () => {
 
 selLeft.onchange = () => { leftModel = selLeft.value; const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t); };
 selRight.onchange = () => { rightModel = selRight.value; const t = vidRight.currentTime || 0; pauseAll(); loadWipeVideos(t); };
-btnSwap.onclick = () => {
-  const tmp = leftModel; leftModel = rightModel; rightModel = tmp;
-  selLeft.value = leftModel; selRight.value = rightModel;
-  const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t);
-};
-document.querySelectorAll(".preset-btn").forEach(b => {
-  b.onclick = () => {
-    leftModel = b.dataset.l; rightModel = b.dataset.r;
-    selLeft.value = leftModel; selRight.value = rightModel;
-    const t = vidLeft.currentTime || 0; pauseAll(); loadWipeVideos(t);
-  };
-});
 
 let dragMode = null;
 let startX = 0, startY = 0, startPanX = 0, startPanY = 0;
